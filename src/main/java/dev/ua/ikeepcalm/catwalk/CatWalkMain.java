@@ -125,14 +125,17 @@ public class CatWalkMain extends JavaPlugin {
     }
 
     private void startWebServer() {
-        webServer = new WebServer(this, getConfig());
+        WebServer candidate = new WebServer(this, getConfig());
         if (hubMode) {
-            hubGateway = new NetworkGateway(databaseManager, networkRegistry, webServer, this);
+            hubGateway = new NetworkGateway(databaseManager, networkRegistry, candidate, this);
             hubGateway.registerNetworkManagementRoutes();
         } else if (!standaloneMode) {
-            requestProcessor = new RequestProcessor(databaseManager, serverId, this, getConfig().getInt("port"), webServer.getAuthKey());
+            requestProcessor = new RequestProcessor(databaseManager, serverId, this, getConfig().getInt("port"), candidate.getAuthKey());
         }
-        webServer.start();
+        // Started before it is published, so a failed start leaves no web server for addons to register against
+        candidate.start();
+        webServer = candidate;
+        webserverService.replayRegistrations();
     }
 
     private void stopWebServer() {
