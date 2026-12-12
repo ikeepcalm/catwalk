@@ -32,11 +32,13 @@ public class CatWalkWebserverService {
     }
 
     public Javalin getWebserver() {
-        return webServer().getJavalin();
+        WebServer server = webServer();
+        return server == null ? null : server.getJavalin();
     }
 
     public String getAuthKey() {
-        return webServer().getAuthKey();
+        WebServer server = webServer();
+        return server == null ? plugin.getConfig().getString("key") : server.getAuthKey();
     }
 
     public void get(String path, Handler handler) {
@@ -94,6 +96,11 @@ public class CatWalkWebserverService {
     }
 
     private void register(Runnable registration) {
+        // Nothing is listening yet, or the last start failed: keep it for the next successful start
+        if (webServer() == null) {
+            registrations.add(registration);
+            return;
+        }
         registration.run();
         registrations.add(registration);
     }
