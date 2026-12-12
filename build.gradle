@@ -47,6 +47,18 @@ publishing {
             from components.java
         }
     }
+    repositories {
+        maven {
+            name = 'nexus'
+            url = version.toString().endsWith('SNAPSHOT')
+                    ? 'https://nexus.mysterria.net/repository/plugin-snapshots/'
+                    : 'https://nexus.mysterria.net/repository/plugin-releases/'
+            credentials {
+                username = findProperty('nexusUsername') ?: System.getenv('NEXUS_USERNAME')
+                password = findProperty('nexusPassword') ?: System.getenv('NEXUS_PASSWORD')
+            }
+        }
+    }
 }
 
 java {
