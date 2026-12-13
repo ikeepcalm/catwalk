@@ -7,7 +7,7 @@ authors:
   - THEROER
   - ikeepcalm
 load: STARTUP
-api-version: "26.3"
+api-version: "26.4"
 permissions:
   catwalk.admin:
     default: op
